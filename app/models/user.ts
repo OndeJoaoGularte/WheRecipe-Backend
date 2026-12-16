@@ -8,7 +8,9 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 import PantryItem from '#models/pantry_item'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static accessTokens = DbAccessTokensProvider.forModel(User)
+  static accessTokens = DbAccessTokensProvider.forModel(User, {
+    expiresIn: '30 days',
+  })
   declare currentAccessToken?: AccessToken
 
   @hasMany(() => PantryItem)

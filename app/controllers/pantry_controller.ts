@@ -25,21 +25,10 @@ export default class PantryController {
     const user = auth.getUserOrFail()
     const { ingredientId, quantity } = await request.validateUsing(upsertPantryItemValidator)
 
-    const existing = await PantryItem.query()
-      .where('user_id', user.id)
-      .where('ingredient_id', ingredientId)
-      .first()
-
-    if (existing) {
-      existing.quantity = quantity
-      await existing.save()
-    } else {
-      await PantryItem.create({
-        userId: user.id,
-        ingredientId,
-        quantity,
-      })
-    }
+    await PantryItem.updateOrCreate(
+      { userId: user.id, ingredientId },
+      { userId: user.id, ingredientId, quantity }
+    )
 
     const items = await listForUser(user.id)
     return { data: serializePantry(items) }
@@ -63,32 +52,20 @@ export default class PantryController {
 
     await db.transaction(async (trx) => {
       for (const update of updates) {
-        const existing = await PantryItem.query({ client: trx })
-          .where('user_id', user.id)
-          .where('ingredient_id', update.ingredientId)
-          .first()
-
         if (update.quantity === null || update.quantity.trim() === '') {
-          if (existing) {
-            await existing.useTransaction(trx).delete()
-          }
+          await PantryItem.query({ client: trx })
+            .where('user_id', user.id)
+            .where('ingredient_id', update.ingredientId)
+            .delete()
           continue
         }
 
         const quantity = update.quantity.trim()
-        if (existing) {
-          existing.quantity = quantity
-          await existing.useTransaction(trx).save()
-        } else {
-          await PantryItem.create(
-            {
-              userId: user.id,
-              ingredientId: update.ingredientId,
-              quantity,
-            },
-            { client: trx }
-          )
-        }
+        await PantryItem.updateOrCreate(
+          { userId: user.id, ingredientId: update.ingredientId },
+          { userId: user.id, ingredientId: update.ingredientId, quantity },
+          { client: trx }
+        )
       }
     })
 

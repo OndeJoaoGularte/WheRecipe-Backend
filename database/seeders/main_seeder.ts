@@ -1,4 +1,5 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
+import db from '@adonisjs/lucid/services/db'
 import IngredientCategory from '#models/ingredient_category'
 import IngredientFamily from '#models/ingredient_family'
 import Ingredient from '#models/ingredient'
@@ -183,7 +184,12 @@ const ingredients: Array<{
   { id: 'oregano', name: 'Orégano', categoryId: 'temperos' },
   { id: 'canela', name: 'Canela', categoryId: 'temperos' },
   { id: 'cominho', name: 'Cominho', categoryId: 'temperos' },
-  { id: 'colorau', name: 'Colorau / urucum', categoryId: 'temperos', aliases: ['colorau', 'urucum'] },
+  {
+    id: 'colorau',
+    name: 'Colorau / urucum',
+    categoryId: 'temperos',
+    aliases: ['colorau', 'urucum'],
+  },
   { id: 'pimenta-calabresa', name: 'Pimenta calabresa', categoryId: 'temperos' },
   { id: 'curry', name: 'Curry', categoryId: 'temperos' },
   { id: 'paprika', name: 'Páprica', categoryId: 'temperos' },
@@ -1021,57 +1027,64 @@ const recipes: SeedRecipe[] = [
 
 export default class MainSeeder extends BaseSeeder {
   async run() {
-    for (const category of categories) {
-      await IngredientCategory.updateOrCreate({ id: category.id }, category)
-    }
+    await db.transaction(async (trx) => {
+      for (const category of categories) {
+        await IngredientCategory.updateOrCreate({ id: category.id }, category, { client: trx })
+      }
 
-    for (const family of families) {
-      await IngredientFamily.updateOrCreate({ id: family.id }, family)
-    }
+      for (const family of families) {
+        await IngredientFamily.updateOrCreate({ id: family.id }, family, { client: trx })
+      }
 
-    for (const ingredient of ingredients) {
-      await Ingredient.updateOrCreate(
-        { id: ingredient.id },
-        {
-          id: ingredient.id,
-          name: ingredient.name,
-          categoryId: ingredient.categoryId,
-          familyId: ingredient.familyId ?? null,
-          aliases: ingredient.aliases ?? null,
-        }
-      )
-    }
+      for (const ingredient of ingredients) {
+        await Ingredient.updateOrCreate(
+          { id: ingredient.id },
+          {
+            id: ingredient.id,
+            name: ingredient.name,
+            categoryId: ingredient.categoryId,
+            familyId: ingredient.familyId ?? null,
+            aliases: ingredient.aliases ?? null,
+          },
+          { client: trx }
+        )
+      }
 
-    // Clear obsolete tempero family membership if leftover from older seeds
-    await Ingredient.query().where('family_id', 'tempero').update({ familyId: null })
+      // Clear obsolete tempero family membership if leftover from older seeds
+      await Ingredient.query({ client: trx })
+        .where('family_id', 'tempero')
+        .update({ familyId: null })
 
-    for (const recipe of recipes) {
-      await Recipe.updateOrCreate(
-        { id: recipe.id },
-        {
-          id: recipe.id,
-          title: recipe.title,
-          description: recipe.description,
-          servings: recipe.servings,
-          prepTimeMinutes: recipe.prepTimeMinutes,
-          cookTimeMinutes: recipe.cookTimeMinutes,
-          steps: recipe.steps,
-          tags: recipe.tags,
-          nutrition: recipe.nutrition,
-        }
-      )
+      for (const recipe of recipes) {
+        await Recipe.updateOrCreate(
+          { id: recipe.id },
+          {
+            id: recipe.id,
+            title: recipe.title,
+            description: recipe.description,
+            servings: recipe.servings,
+            prepTimeMinutes: recipe.prepTimeMinutes,
+            cookTimeMinutes: recipe.cookTimeMinutes,
+            steps: recipe.steps,
+            tags: recipe.tags,
+            nutrition: recipe.nutrition,
+          },
+          { client: trx }
+        )
 
-      await RecipeIngredient.query().where('recipe_id', recipe.id).delete()
+        await RecipeIngredient.query({ client: trx }).where('recipe_id', recipe.id).delete()
 
-      await RecipeIngredient.createMany(
-        recipe.ingredients.map((item, index) => ({
-          recipeId: recipe.id,
-          ingredientRef: item.ingredientId,
-          quantity: item.quantity,
-          optional: Boolean(item.optional),
-          sortOrder: index,
-        }))
-      )
-    }
+        await RecipeIngredient.createMany(
+          recipe.ingredients.map((item, index) => ({
+            recipeId: recipe.id,
+            ingredientRef: item.ingredientId,
+            quantity: item.quantity,
+            optional: Boolean(item.optional),
+            sortOrder: index,
+          })),
+          { client: trx }
+        )
+      }
+    })
   }
 }
