@@ -49,33 +49,34 @@ export function toRecipeDto(recipe: Recipe): RecipeDto {
   }
 }
 
-function selectionCoversRequirement(
-  requiredId: string,
-  selectedIds: Set<string>,
-  ingredients: Ingredient[]
-): boolean {
-  if (selectedIds.has(requiredId)) return true
-
-  for (const selectedId of selectedIds) {
-    const selected = ingredients.find((item) => item.id === selectedId)
-    if (selected?.familyId === requiredId) return true
+function buildCoveredRefs(selectedIds: string[], ingredients: Ingredient[]): Set<string> {
+  const familyByIngredientId = new Map<string, string>()
+  for (const ingredient of ingredients) {
+    if (ingredient.familyId) {
+      familyByIngredientId.set(ingredient.id, ingredient.familyId)
+    }
   }
 
-  return false
+  const covered = new Set<string>()
+  for (const selectedId of selectedIds) {
+    covered.add(selectedId)
+    const familyId = familyByIngredientId.get(selectedId)
+    if (familyId) {
+      covered.add(familyId)
+    }
+  }
+
+  return covered
 }
 
-function buildMatch(
-  recipe: Recipe,
-  selectedIds: Set<string>,
-  ingredients: Ingredient[]
-): RecipeMatchDto | null {
+function buildMatch(recipe: Recipe, coveredRefs: Set<string>): RecipeMatchDto | null {
   const dto = toRecipeDto(recipe)
   const required = dto.ingredients.filter((item) => !item.optional)
   const matchedIngredientIds: string[] = []
   const missingIngredientIds: string[] = []
 
   for (const item of required) {
-    if (selectionCoversRequirement(item.ingredientId, selectedIds, ingredients)) {
+    if (coveredRefs.has(item.ingredientId)) {
       matchedIngredientIds.push(item.ingredientId)
     } else {
       missingIngredientIds.push(item.ingredientId)
@@ -104,10 +105,10 @@ export function matchRecipes(
     return []
   }
 
-  const selected = new Set(ingredientIds)
+  const coveredRefs = buildCoveredRefs(ingredientIds, ingredients)
 
   return recipes
-    .map((recipe) => buildMatch(recipe, selected, ingredients))
+    .map((recipe) => buildMatch(recipe, coveredRefs))
     .filter((match): match is RecipeMatchDto => match !== null)
     .sort((a, b) => {
       if (a.isComplete !== b.isComplete) {

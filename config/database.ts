@@ -16,16 +16,12 @@ function connectionFromDatabaseUrl(databaseUrl: string) {
   try {
     url = new URL(sanitized)
   } catch {
-    throw new Error(
-      'DATABASE_URL inválida. Use a connection string do Neon (postgresql://...).'
-    )
+    throw new Error('DATABASE_URL inválida. Use a connection string do Neon (postgresql://...).')
   }
 
   const database = url.pathname.replace(/^\//, '').trim()
   if (!url.hostname || !database) {
-    throw new Error(
-      'DATABASE_URL sem host ou database. Confira o valor no painel do Render.'
-    )
+    throw new Error('DATABASE_URL sem host ou database. Confira o valor no painel do Render.')
   }
 
   return {
@@ -34,7 +30,7 @@ function connectionFromDatabaseUrl(databaseUrl: string) {
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database,
-    ssl: { rejectUnauthorized: false },
+    ssl: true,
   }
 }
 

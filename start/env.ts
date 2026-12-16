@@ -11,13 +11,14 @@ process.env.PORT ||= '3333'
 process.env.LOG_LEVEL ||= 'info'
 process.env.SESSION_DRIVER ||= 'cookie'
 process.env.DB_CONNECTION ||= process.env.DATABASE_URL ? 'postgres' : 'sqlite'
-process.env.APP_URL ||=
-  process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT}`
+process.env.APP_URL ||= process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT}`
 /**
- * Stable demo fallback (same idea as OndeEstudo's JWT || "fallback_secret").
- * Override with a real APP_KEY in production if you harden the app later.
+ * Require a real APP_KEY in production; only provide a local fallback
+ * for development and automated tests.
  */
-process.env.APP_KEY ||= 'f8iVXIBCKHAVUQJ2mpa/GgefwE0g4d6VLRXdYe4mlGQ='
+if (process.env.NODE_ENV !== 'production') {
+  process.env.APP_KEY ||= 'f8iVXIBCKHAVUQJ2mpa/GgefwE0g4d6VLRXdYe4mlGQ='
+}
 /**
  * Production allowlist for the Vercel front. Override via CORS_ORIGIN if needed.
  * Never defaults to “allow all origins”.

@@ -24,6 +24,7 @@ router
       })
       .prefix('auth')
       .as('auth')
+      .use(middleware.rateLimit({ maxRequests: 20, windowMs: 60_000 }))
 
     router
       .group(() => {
