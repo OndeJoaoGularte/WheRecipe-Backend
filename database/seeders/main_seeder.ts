@@ -269,7 +269,7 @@ const recipes: SeedRecipe[] = [
       'Escorra a massa, misture ao molho e sirva.',
     ],
     nutrition: { calories: 480, carbs: 62, protein: 16, fat: 18, sugar: 8 },
-    tags: ['rápido', 'almoço', 'massa'],
+    tags: ['rápido', 'almoço', 'massa', 'vegetariano'],
   },
   {
     id: 'omelete-simples',
@@ -292,7 +292,7 @@ const recipes: SeedRecipe[] = [
       'Dobre ao meio quando estiver quase firme e sirva.',
     ],
     nutrition: { calories: 320, carbs: 2, protein: 22, fat: 24, sugar: 1 },
-    tags: ['rápido', 'café da manhã', 'proteína'],
+    tags: ['rápido', 'café da manhã', 'proteína', 'vegetariano'],
   },
   {
     id: 'frango-refogado',
@@ -341,7 +341,7 @@ const recipes: SeedRecipe[] = [
       'Sirva quente.',
     ],
     nutrition: { calories: 280, carbs: 42, protein: 5, fat: 10, sugar: 2 },
-    tags: ['acompanhamento', 'vegetariano'],
+    tags: ['acompanhamento', 'vegetariano', 'vegano'],
   },
   {
     id: 'risoto-tomate',
@@ -366,7 +366,7 @@ const recipes: SeedRecipe[] = [
       'Finalize com requeijão e manjericão.',
     ],
     nutrition: { calories: 410, carbs: 58, protein: 10, fat: 14, sugar: 6 },
-    tags: ['almoço', 'cremoso'],
+    tags: ['almoço', 'cremoso', 'vegetariano'],
   },
   {
     id: 'misto-quente',
@@ -411,7 +411,7 @@ const recipes: SeedRecipe[] = [
       'Sirva com o acompanhamento que preferir.',
     ],
     nutrition: { calories: 340, carbs: 48, protein: 12, fat: 10, sugar: 8 },
-    tags: ['café da manhã', 'lanche'],
+    tags: ['café da manhã', 'lanche', 'vegetariano'],
   },
   {
     id: 'banana-aveia',
@@ -434,7 +434,7 @@ const recipes: SeedRecipe[] = [
       'Finalize com canela e açúcar se desejar.',
     ],
     nutrition: { calories: 310, carbs: 52, protein: 10, fat: 6, sugar: 18 },
-    tags: ['café da manhã', 'doce'],
+    tags: ['café da manhã', 'doce', 'vegetariano'],
   },
   {
     id: 'mingau-vegano',
@@ -455,7 +455,7 @@ const recipes: SeedRecipe[] = [
       'Mexa até engrossar e finalize com canela.',
     ],
     nutrition: { calories: 290, carbs: 50, protein: 8, fat: 5, sugar: 16 },
-    tags: ['café da manhã', 'vegano'],
+    tags: ['café da manhã', 'vegetariano', 'vegano'],
   },
   {
     id: 'feijao-tropeiro-simples',
@@ -480,7 +480,7 @@ const recipes: SeedRecipe[] = [
       'Sirva o feijão com o ovo por cima.',
     ],
     nutrition: { calories: 390, carbs: 36, protein: 22, fat: 16, sugar: 3 },
-    tags: ['almoço', 'brasileira'],
+    tags: ['almoço', 'brasileira', 'vegetariano'],
   },
   {
     id: 'molho-tomate-caseiro',
@@ -504,7 +504,7 @@ const recipes: SeedRecipe[] = [
       'Use na hora ou guarde na geladeira.',
     ],
     nutrition: { calories: 70, carbs: 9, protein: 2, fat: 3, sugar: 5 },
-    tags: ['base', 'vegetariano'],
+    tags: ['base', 'vegetariano', 'vegano'],
   },
   {
     id: 'strogonoff-frango',
@@ -626,7 +626,7 @@ const recipes: SeedRecipe[] = [
       'Sirva na hora.',
     ],
     nutrition: { calories: 90, carbs: 8, protein: 2, fat: 6, sugar: 4 },
-    tags: ['acompanhamento', 'rápido', 'leve'],
+    tags: ['acompanhamento', 'rápido', 'leve', 'vegetariano', 'vegano'],
   },
   {
     id: 'pure-batata',
@@ -648,7 +648,7 @@ const recipes: SeedRecipe[] = [
       'Ajuste o sal e sirva.',
     ],
     nutrition: { calories: 260, carbs: 38, protein: 5, fat: 9, sugar: 3 },
-    tags: ['acompanhamento', 'cremoso'],
+    tags: ['acompanhamento', 'cremoso', 'vegetariano'],
   },
   {
     id: 'sopa-legumes',
@@ -674,7 +674,7 @@ const recipes: SeedRecipe[] = [
       'Finalize com tempero verde.',
     ],
     nutrition: { calories: 180, carbs: 28, protein: 4, fat: 5, sugar: 6 },
-    tags: ['jantar', 'leve', 'vegetariano'],
+    tags: ['jantar', 'leve', 'vegetariano', 'vegano'],
   },
   {
     id: 'ovos-mexidos',
@@ -697,7 +697,7 @@ const recipes: SeedRecipe[] = [
       'Finalize com cebolinha.',
     ],
     nutrition: { calories: 290, carbs: 2, protein: 18, fat: 22, sugar: 1 },
-    tags: ['rápido', 'café da manhã', 'jantar'],
+    tags: ['rápido', 'café da manhã', 'jantar', 'vegetariano'],
   },
   {
     id: 'tapioca-queijo',
@@ -717,7 +717,7 @@ const recipes: SeedRecipe[] = [
       'Dobre ao meio e sirva quente.',
     ],
     nutrition: { calories: 280, carbs: 32, protein: 12, fat: 10, sugar: 1 },
-    tags: ['lanche', 'rápido', 'brasileira'],
+    tags: ['lanche', 'rápido', 'brasileira', 'vegetariano'],
   },
   {
     id: 'wrap-frango',
@@ -766,7 +766,7 @@ const recipes: SeedRecipe[] = [
       'Sirva com parmesão se tiver.',
     ],
     nutrition: { calories: 430, carbs: 58, protein: 12, fat: 16, sugar: 2 },
-    tags: ['rápido', 'massa', 'jantar'],
+    tags: ['rápido', 'massa', 'jantar', 'vegetariano'],
   },
   {
     id: 'bolo-caneca',
@@ -790,7 +790,7 @@ const recipes: SeedRecipe[] = [
       'Espere um pouco e sirva.',
     ],
     nutrition: { calories: 520, carbs: 62, protein: 10, fat: 24, sugar: 32 },
-    tags: ['doce', 'rápido', 'lanche'],
+    tags: ['doce', 'rápido', 'lanche', 'vegetariano'],
   },
   {
     id: 'vitamina-banana',
@@ -812,7 +812,7 @@ const recipes: SeedRecipe[] = [
       'Sirva gelada ou em temperatura ambiente.',
     ],
     nutrition: { calories: 250, carbs: 40, protein: 9, fat: 5, sugar: 24 },
-    tags: ['bebida', 'café da manhã', 'rápido'],
+    tags: ['bebida', 'café da manhã', 'rápido', 'vegetariano'],
   },
   {
     id: 'guacamole-simples',
@@ -835,7 +835,7 @@ const recipes: SeedRecipe[] = [
       'Ajuste sal e pimenta e sirva na hora.',
     ],
     nutrition: { calories: 180, carbs: 12, protein: 3, fat: 14, sugar: 2 },
-    tags: ['petisco', 'rápido', 'vegano'],
+    tags: ['petisco', 'rápido', 'vegetariano', 'vegano'],
   },
   {
     id: 'curry-frango',
@@ -883,7 +883,7 @@ const recipes: SeedRecipe[] = [
       'Cubra as fatias e sirva na hora.',
     ],
     nutrition: { calories: 260, carbs: 32, protein: 6, fat: 12, sugar: 4 },
-    tags: ['lanche', 'entrada', 'específico'],
+    tags: ['lanche', 'entrada', 'específico', 'vegetariano', 'vegano'],
   },
   {
     id: 'lentilha-refogada',
@@ -908,7 +908,7 @@ const recipes: SeedRecipe[] = [
       'Sirva como acompanhamento ou prato principal.',
     ],
     nutrition: { calories: 280, carbs: 40, protein: 16, fat: 5, sugar: 4 },
-    tags: ['vegetariano', 'almoço', 'proteína'],
+    tags: ['vegetariano', 'vegano', 'almoço', 'proteína'],
   },
   {
     id: 'pao-alho',
@@ -930,7 +930,7 @@ const recipes: SeedRecipe[] = [
       'Doure na frigideira ou no forno; acrescente queijo se quiser.',
     ],
     nutrition: { calories: 320, carbs: 30, protein: 8, fat: 18, sugar: 2 },
-    tags: ['acompanhamento', 'rápido', 'lanche'],
+    tags: ['acompanhamento', 'rápido', 'lanche', 'vegetariano'],
   },
   {
     id: 'atum-com-arroz',
@@ -977,7 +977,7 @@ const recipes: SeedRecipe[] = [
       'Tempere com sal e orégano até ficar macia.',
     ],
     nutrition: { calories: 110, carbs: 8, protein: 3, fat: 7, sugar: 4 },
-    tags: ['acompanhamento', 'leve', 'vegetariano'],
+    tags: ['acompanhamento', 'leve', 'vegetariano', 'vegano'],
   },
   {
     id: 'brigadeiro-panela',
@@ -997,7 +997,7 @@ const recipes: SeedRecipe[] = [
       'Deixe amornar e enrole ou coma de colher.',
     ],
     nutrition: { calories: 140, carbs: 22, protein: 3, fat: 5, sugar: 20 },
-    tags: ['doce', 'brasileira', 'específico'],
+    tags: ['doce', 'brasileira', 'específico', 'vegetariano'],
   },
   {
     id: 'ovos-a-cacerola',
@@ -1021,7 +1021,7 @@ const recipes: SeedRecipe[] = [
       'Sirva com pão.',
     ],
     nutrition: { calories: 340, carbs: 10, protein: 22, fat: 22, sugar: 5 },
-    tags: ['jantar', 'rápido', 'proteína'],
+    tags: ['jantar', 'rápido', 'proteína', 'vegetariano'],
   },
 ]
 
