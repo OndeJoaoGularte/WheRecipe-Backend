@@ -1,31 +1,30 @@
-import { existsSync } from 'node:fs'
 import { Env } from '@adonisjs/core/env'
 
-const hasEnvFile = existsSync(new URL('../.env', import.meta.url))
-const isRender = Boolean(process.env.RENDER || process.env.RENDER_EXTERNAL_URL)
-
 /**
- * Only apply fallback defaults when there is no local `.env` file (e.g. Render
- * or CI/tests). Applying them unconditionally before `Env.create()` would
- * override values declared inside `.env` (like `NODE_ENV=development` and
- * `CORS_ORIGIN=http://localhost:3000`).
+ * Defaults so Render can run with mostly DATABASE_URL,
+ * similar to simpler Express apps (e.g. OndeEstudo).
+ * Render injects PORT and RENDER_EXTERNAL_URL automatically.
  */
-if (!hasEnvFile) {
-  process.env.NODE_ENV ||= isRender ? 'production' : 'development'
-  process.env.HOST ||= isRender ? '0.0.0.0' : '127.0.0.1'
-  process.env.PORT ||= '3333'
-  process.env.LOG_LEVEL ||= 'info'
-  process.env.SESSION_DRIVER ||= 'cookie'
-  process.env.DB_CONNECTION ||= process.env.DATABASE_URL ? 'postgres' : 'sqlite'
-  process.env.APP_URL ||= process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT}`
-
-  if (process.env.NODE_ENV !== 'production') {
-    process.env.APP_KEY ||= 'f8iVXIBCKHAVUQJ2mpa/GgefwE0g4d6VLRXdYe4mlGQ='
-  }
-
-  if (process.env.NODE_ENV === 'production') {
-    process.env.CORS_ORIGIN ||= 'https://whe-recipe-frontend.vercel.app'
-  }
+process.env.NODE_ENV ||= 'production'
+process.env.HOST ||= '0.0.0.0'
+process.env.PORT ||= '3333'
+process.env.LOG_LEVEL ||= 'info'
+process.env.SESSION_DRIVER ||= 'cookie'
+process.env.DB_CONNECTION ||= process.env.DATABASE_URL ? 'postgres' : 'sqlite'
+process.env.APP_URL ||= process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT}`
+/**
+ * Require a real APP_KEY in production; only provide a local fallback
+ * for development and automated tests.
+ */
+if (process.env.NODE_ENV !== 'production') {
+  process.env.APP_KEY ||= 'f8iVXIBCKHAVUQJ2mpa/GgefwE0g4d6VLRXdYe4mlGQ='
+}
+/**
+ * Production allowlist for the Vercel front. Override via CORS_ORIGIN if needed.
+ * Never defaults to “allow all origins”.
+ */
+if (process.env.NODE_ENV === 'production') {
+  process.env.CORS_ORIGIN ||= 'https://whe-recipe-frontend.vercel.app'
 }
 
 export default await Env.create(new URL('../', import.meta.url), {
