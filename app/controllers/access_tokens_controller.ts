@@ -4,16 +4,22 @@ import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 
 export default class AccessTokensController {
-  async store({ request, serialize }: HttpContext) {
+  async store({ request, response, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
-    const user = await User.verifyCredentials(email, password)
-    const token = await User.accessTokens.create(user)
+    try {
+      const user = await User.verifyCredentials(email, password)
+      const token = await User.accessTokens.create(user)
 
-    return serialize({
-      user: UserTransformer.transform(user),
-      token: token.value!.release(),
-    })
+      return serialize({
+        user: UserTransformer.transform(user),
+        token: token.value!.release(),
+      })
+    } catch {
+      return response.unauthorized({
+        message: 'E-mail ou senha inválidos.',
+      })
+    }
   }
 
   async destroy({ auth }: HttpContext) {
@@ -23,7 +29,7 @@ export default class AccessTokensController {
     }
 
     return {
-      message: 'Logged out successfully',
+      message: 'Sessão encerrada.',
     }
   }
 }

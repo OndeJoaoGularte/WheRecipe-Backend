@@ -46,3 +46,5 @@ Expor uma API REST que permita autenticar usuários, gerenciar a despensa, lista
 * **Auth e autorização:** Rotas públicas do catálogo e rotas protegidas para conta/despensa.
 * **Modelagem relacional:** Usuários, categorias/famílias de ingredientes, receitas, recipe_ingredients e pantry_items.
 * **Camadas Adonis:** Controllers, models, validators, middleware e services separados por responsabilidade.
+
+O contexto de TCC, regras de produto e roadmap das fases está em [`docs/contexto-projeto.md`](docs/contexto-projeto.md).

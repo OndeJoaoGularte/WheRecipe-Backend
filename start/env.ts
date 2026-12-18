@@ -1,4 +1,13 @@
-import { Env } from '@adonisjs/core/env'
+import { Env, EnvProcessor } from '@adonisjs/core/env'
+
+const APP_ROOT = new URL('../', import.meta.url)
+
+/**
+ * Load .env files before applying defaults. Otherwise NODE_ENV ||= 'production'
+ * would hide a local .env and a missing DATABASE_URL check would fire in development.
+ * Existing process.env values keep the highest priority.
+ */
+await new EnvProcessor(APP_ROOT).process()
 
 /**
  * Defaults so Render can run with mostly DATABASE_URL,
@@ -10,7 +19,15 @@ process.env.HOST ||= '0.0.0.0'
 process.env.PORT ||= '3333'
 process.env.LOG_LEVEL ||= 'info'
 process.env.SESSION_DRIVER ||= 'cookie'
-process.env.DB_CONNECTION ||= process.env.DATABASE_URL ? 'postgres' : 'sqlite'
+/**
+ * DATABASE_URL wins over a leftover DB_CONNECTION=sqlite from .env.example.
+ * Local development without DATABASE_URL keeps SQLite.
+ */
+if (process.env.DATABASE_URL?.trim()) {
+  process.env.DB_CONNECTION = 'postgres'
+} else {
+  process.env.DB_CONNECTION ||= 'sqlite'
+}
 process.env.APP_URL ||= process.env.RENDER_EXTERNAL_URL || `http://127.0.0.1:${process.env.PORT}`
 /**
  * Require a real APP_KEY in production; only provide a local fallback
@@ -27,7 +44,7 @@ if (process.env.NODE_ENV === 'production') {
   process.env.CORS_ORIGIN ||= 'https://whe-recipe-frontend.vercel.app'
 }
 
-export default await Env.create(new URL('../', import.meta.url), {
+const env = await Env.create(APP_ROOT, {
   NODE_ENV: Env.schema.enum(['development', 'production', 'test'] as const),
   PORT: Env.schema.number(),
   HOST: Env.schema.string({ format: 'host' }),
@@ -57,3 +74,15 @@ export default await Env.create(new URL('../', import.meta.url), {
   TYPESENSE_PROTOCOL: Env.schema.enum.optional(['http', 'https'] as const),
   TYPESENSE_API_KEY: Env.schema.string.optional(),
 })
+
+/**
+ * Production must talk to Postgres. Falling back to SQLite in tmp/ would
+ * boot a throwaway database and lose accounts and pantry data on restart.
+ */
+if (env.get('NODE_ENV') === 'production' && !env.get('DATABASE_URL')?.trim()) {
+  throw new Error(
+    'DATABASE_URL is required when NODE_ENV=production. Refusing to fall back to SQLite in tmp/db.sqlite3.'
+  )
+}
+
+export default env

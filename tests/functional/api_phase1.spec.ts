@@ -132,4 +132,63 @@ test.group('API Fase 1 — Auth, Catálogo, Match e Despensa', (group) => {
     deleteRes.assertStatus(200)
     assert.deepEqual(deleteRes.body().data, [])
   })
+
+  test('pantry rejects vague quantity and apply does not create missing items', async ({
+    client,
+    assert,
+  }) => {
+    const signupRes = await client.post('/api/v1/auth/signup').json({
+      name: 'João Regras',
+      email: `pantry.rules.${Date.now()}@example.com`,
+      password: 'password123',
+    })
+    const token = signupRes.body().data.token as string
+
+    const vagueUpsert = await client
+      .put('/api/v1/pantry/items')
+      .bearerToken(token)
+      .json({ ingredientId: 'ovo', quantity: 'a gosto' })
+    vagueUpsert.assertStatus(422)
+
+    const addBeforeVagueApply = await client
+      .put('/api/v1/pantry/items')
+      .bearerToken(token)
+      .json({ ingredientId: 'ovo', quantity: '12 unidades' })
+    addBeforeVagueApply.assertStatus(200)
+
+    const vagueApply = await client
+      .post('/api/v1/pantry/apply')
+      .bearerToken(token)
+      .json({
+        updates: [{ ingredientId: 'ovo', quantity: 'A gosto' }],
+      })
+    vagueApply.assertStatus(422)
+
+    const addOvo = await client
+      .put('/api/v1/pantry/items')
+      .bearerToken(token)
+      .json({ ingredientId: 'ovo', quantity: '12 unidades' })
+    addOvo.assertStatus(200)
+
+    const applyMissing = await client
+      .post('/api/v1/pantry/apply')
+      .bearerToken(token)
+      .json({
+        updates: [
+          { ingredientId: 'ovo', quantity: '10 unidades' },
+          { ingredientId: 'queijo-mussarela', quantity: '200 g' },
+        ],
+      })
+    applyMissing.assertStatus(200)
+    assert.deepEqual(applyMissing.body().data, [{ ingredientId: 'ovo', quantity: '10 unidades' }])
+  })
+
+  test('login rejects invalid credentials in Portuguese', async ({ client }) => {
+    const loginRes = await client.post('/api/v1/auth/login').json({
+      email: 'ninguem@example.com',
+      password: 'password123',
+    })
+    loginRes.assertStatus(401)
+    loginRes.assertBodyContains({ message: 'E-mail ou senha inválidos.' })
+  })
 })

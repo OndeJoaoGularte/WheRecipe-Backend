@@ -61,11 +61,19 @@ export default class PantryController {
         }
 
         const quantity = update.quantity.trim()
-        await PantryItem.updateOrCreate(
-          { userId: user.id, ingredientId: update.ingredientId },
-          { userId: user.id, ingredientId: update.ingredientId, quantity },
-          { client: trx }
-        )
+        const existing = await PantryItem.query({ client: trx })
+          .where('user_id', user.id)
+          .where('ingredient_id', update.ingredientId)
+          .first()
+
+        // Apply only updates items already in the pantry. Creating here would
+        // surprise the user after cooking.
+        if (!existing) {
+          continue
+        }
+
+        existing.quantity = quantity
+        await existing.useTransaction(trx).save()
       }
     })
 
