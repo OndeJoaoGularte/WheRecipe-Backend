@@ -17,10 +17,15 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   declare pantryItems: HasMany<typeof PantryItem>
 
   get initials() {
-    const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
+    const trimmedName = this.fullName?.trim()
+    const parts = trimmedName
+      ? trimmedName.split(/\s+/)
+      : this.email.trim().split('@').filter(Boolean)
+    const first = parts[0] ?? ''
+    const last = parts.length > 1 ? parts[parts.length - 1] : ''
     if (first && last) {
       return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
     }
-    return `${first.slice(0, 2)}`.toUpperCase()
+    return first.slice(0, 2).toUpperCase()
   }
 }

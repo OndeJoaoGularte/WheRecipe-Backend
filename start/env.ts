@@ -18,6 +18,7 @@ process.env.NODE_ENV ||= 'production'
 process.env.HOST ||= '0.0.0.0'
 process.env.PORT ||= '3333'
 process.env.LOG_LEVEL ||= 'info'
+process.env.APP_NAME ||= 'wherecipe-api'
 process.env.SESSION_DRIVER ||= 'cookie'
 /**
  * DATABASE_URL wins over a leftover DB_CONNECTION=sqlite from .env.example.
@@ -49,6 +50,7 @@ const env = await Env.create(APP_ROOT, {
   PORT: Env.schema.number(),
   HOST: Env.schema.string({ format: 'host' }),
   LOG_LEVEL: Env.schema.string(),
+  APP_NAME: Env.schema.string(),
 
   APP_KEY: Env.schema.secret(),
   APP_URL: Env.schema.string({ format: 'url', tld: false }),

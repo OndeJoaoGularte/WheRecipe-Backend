@@ -144,11 +144,13 @@ test.group('API Fase 1 — Auth, Catálogo, Match e Despensa', (group) => {
     })
     const token = signupRes.body().data.token as string
 
-    const vagueUpsert = await client
-      .put('/api/v1/pantry/items')
-      .bearerToken(token)
-      .json({ ingredientId: 'ovo', quantity: 'a gosto' })
-    vagueUpsert.assertStatus(422)
+    for (const vague of ['a gosto', 'à gosto', 'a  gosto', 'sal a gosto', 'a gosto!']) {
+      const vagueUpsert = await client
+        .put('/api/v1/pantry/items')
+        .bearerToken(token)
+        .json({ ingredientId: 'ovo', quantity: vague })
+      vagueUpsert.assertStatus(422)
+    }
 
     const addBeforeVagueApply = await client
       .put('/api/v1/pantry/items')
@@ -156,13 +158,21 @@ test.group('API Fase 1 — Auth, Catálogo, Match e Despensa', (group) => {
       .json({ ingredientId: 'ovo', quantity: '12 unidades' })
     addBeforeVagueApply.assertStatus(200)
 
-    const vagueApply = await client
-      .post('/api/v1/pantry/apply')
+    for (const vague of ['A gosto', 'à gosto', 'sal a gosto', 'a gosto!']) {
+      const vagueApply = await client
+        .post('/api/v1/pantry/apply')
+        .bearerToken(token)
+        .json({
+          updates: [{ ingredientId: 'ovo', quantity: vague }],
+        })
+      vagueApply.assertStatus(422)
+    }
+
+    const agostoUpsert = await client
+      .put('/api/v1/pantry/items')
       .bearerToken(token)
-      .json({
-        updates: [{ ingredientId: 'ovo', quantity: 'A gosto' }],
-      })
-    vagueApply.assertStatus(422)
+      .json({ ingredientId: 'ovo', quantity: 'agosto' })
+    agostoUpsert.assertStatus(200)
 
     const addOvo = await client
       .put('/api/v1/pantry/items')

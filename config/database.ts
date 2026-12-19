@@ -6,15 +6,10 @@ import { defineConfig } from '@adonisjs/lucid'
  * Neon/Render: parse DATABASE_URL into the explicit fields Lucid/Knex expect.
  * Avoids connectionString edge-cases that can yield bogus DNS lookups.
  */
-function connectionFromDatabaseUrl(databaseUrl: string) {
-  const sanitized = databaseUrl
-    .trim()
-    .replace(/[?&]channel_binding=require/g, '')
-    .replace(/[?&]$/, '')
-
+export function connectionFromDatabaseUrl(databaseUrl: string) {
   let url: URL
   try {
-    url = new URL(sanitized)
+    url = new URL(databaseUrl.trim())
   } catch {
     throw new Error('DATABASE_URL inválida. Use a connection string do Neon (postgresql://...).')
   }
@@ -24,13 +19,19 @@ function connectionFromDatabaseUrl(databaseUrl: string) {
     throw new Error('DATABASE_URL sem host ou database. Confira o valor no painel do Render.')
   }
 
+  const sslMode = url.searchParams.get('sslmode')?.toLowerCase()
+  const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(
+    url.hostname.toLowerCase()
+  )
+  const ssl = sslMode === 'disable' ? false : sslMode ? true : !isLocalHost
+
   return {
     host: url.hostname,
     port: url.port ? Number(url.port) : 5432,
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database,
-    ssl: true,
+    ssl,
   }
 }
 

@@ -1,15 +1,14 @@
 import vine from '@vinejs/vine'
 
+const CONCRETE_QUANTITY_REGEX = /^(?!.*(?:^|[^\p{L}\p{N}_])[aàá]\s+gosto(?=$|[^\p{L}\p{N}_])).+$/iu
+const OPTIONAL_CONCRETE_QUANTITY_REGEX =
+  /^(?:$|(?!.*(?:^|[^\p{L}\p{N}_])[aàá]\s+gosto(?=$|[^\p{L}\p{N}_])).+)$/iu
+
 const existingIngredientId = () =>
   vine.string().trim().minLength(1).maxLength(64).exists({ table: 'ingredients', column: 'id' })
 
 const concretePantryQuantity = () =>
-  vine
-    .string()
-    .trim()
-    .minLength(1)
-    .maxLength(120)
-    .regex(/^(?!a gosto$).+/i)
+  vine.string().trim().minLength(1).maxLength(120).regex(CONCRETE_QUANTITY_REGEX)
 
 export const upsertPantryItemValidator = vine.create({
   ingredientId: existingIngredientId(),
@@ -25,7 +24,7 @@ export const applyPantryUpdatesValidator = vine.create({
           .string()
           .trim()
           .maxLength(120)
-          .regex(/^$|^(?!a gosto$).+/i)
+          .regex(OPTIONAL_CONCRETE_QUANTITY_REGEX)
           .nullable(),
       })
     )
